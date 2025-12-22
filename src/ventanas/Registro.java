@@ -18,6 +18,7 @@ import javax.swing.border.EmptyBorder;
 
 import datos.AlmacenDatos;
 import entidades.Empleado;
+import utilidades.ConfiguracionRoles;
 import utilidades.Validador;
 
 // ventana registro
@@ -34,12 +35,11 @@ public class Registro extends JFrame {
     private JPasswordField txtConfirmarClave;
     
     private JFrame ventanaAnterior;
-    private Empleado empleadoAdmin; // administrador que registra
 
     // constructor (llamado desde MenuPrincipal por administrador)
     public Registro(JFrame anterior, Empleado admin) {
         this.ventanaAnterior = anterior;
-        this.empleadoAdmin = admin;
+        // admin puede usarse para auditoría en el futuro
         
         setTitle("Supermercado - Registro de empleado");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -64,7 +64,7 @@ public class Registro extends JFrame {
         // panel de formulario
         JPanel panelForm = new JPanel();
         panelForm.setBackground(new Color(255, 255, 255));
-        panelForm.setBounds(50, 70, 400, 320);
+        panelForm.setBounds(50, 70, 400, 330);
         panelForm.setLayout(null);
         contentPane.add(panelForm);
         
@@ -125,7 +125,7 @@ public class Registro extends JFrame {
         lblCargo.setBounds(labelX, startY + spacing * 4, 100, 25);
         panelForm.add(lblCargo);
         
-        String[] cargos = {"Cajero", "Repositor", "Administrador"};
+        String[] cargos = ConfiguracionRoles.obtenerRolesDisponibles();
         cmbCargo = new JComboBox<>(cargos);
         cmbCargo.setFont(new Font("Tahoma", Font.PLAIN, 13));
         cmbCargo.setBounds(fieldX, startY + spacing * 4, fieldWidth, fieldHeight);
@@ -154,11 +154,11 @@ public class Registro extends JFrame {
         panelForm.add(txtConfirmarClave);
         
         // btn registrar
-        JButton btnRegistrar = new JButton("REGISTRAR EMPLEADO");
+        JButton btnRegistrar = new JButton("REGISTRAR");
         btnRegistrar.setFont(new Font("Tahoma", Font.BOLD, 14));
-        btnRegistrar.setBackground(new Color(34, 139, 34));
+        btnRegistrar.setBackground(new Color(70, 130, 180));
         btnRegistrar.setFocusPainted(false);
-        btnRegistrar.setBounds(150, 405, 200, 40);
+        btnRegistrar.setBounds(170, 415, 160, 40);
         contentPane.add(btnRegistrar);
         
         // accion registrar
@@ -173,7 +173,7 @@ public class Registro extends JFrame {
         btnVolver.setFont(new Font("Tahoma", Font.BOLD, 12));
         btnVolver.setBackground(new Color(128, 128, 128));
         btnVolver.setFocusPainted(false);
-        btnVolver.setBounds(50, 405, 100, 35);
+        btnVolver.setBounds(50, 415, 100, 35);
         contentPane.add(btnVolver);
         
         // accion volver
@@ -258,7 +258,7 @@ public class Registro extends JFrame {
         
         if (registrado) {
             JOptionPane.showMessageDialog(this, 
-                "Empleado registrado!\nYa podés iniciar sesión con tu DNI y contraseña.", 
+                "Empleado registrado!\nYa podés iniciar sesión con tu DNI y contraseña", 
                 "Registro exitoso", 
                 JOptionPane.INFORMATION_MESSAGE);
             volver();
@@ -271,9 +271,7 @@ public class Registro extends JFrame {
         }
     }
     
-    /**
-     * Vuelve a la ventana anterior (Login)
-     */
+    // Vuelve a la ventana anterior (Login)
     private void volver() {
         if (ventanaAnterior != null) {
             ventanaAnterior.setVisible(true);

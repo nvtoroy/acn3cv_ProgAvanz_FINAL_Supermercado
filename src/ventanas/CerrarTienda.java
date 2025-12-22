@@ -198,9 +198,7 @@ public class CerrarTienda extends JFrame {
         }
     }
     
-    /**
-     * Vuelve al menú principal
-     */
+    // Vuelve al menú principal
     private void volver() {
         if (ventanaAnterior != null) {
             ventanaAnterior.setVisible(true);

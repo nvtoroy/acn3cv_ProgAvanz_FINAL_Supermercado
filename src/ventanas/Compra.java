@@ -339,7 +339,7 @@ public class Compra extends JFrame {
         
         lblTotal = new JLabel("$0.00");
         lblTotal.setFont(new Font("Tahoma", Font.BOLD, 22));
-        lblTotal.setForeground(new Color(0, 100, 0));
+        lblTotal.setForeground(new Color(25, 25, 112));
         lblTotal.setBounds(620, 15, 120, 30);
         panelPago.add(lblTotal);
         

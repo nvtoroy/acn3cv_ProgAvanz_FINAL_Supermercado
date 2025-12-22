@@ -48,14 +48,14 @@ public class VistaTicket extends JFrame {
         JLabel lblTitulo = new JLabel("TICKET DE COMPRA");
         lblTitulo.setHorizontalAlignment(SwingConstants.CENTER);
         lblTitulo.setFont(new Font("Tahoma", Font.BOLD, 24));
-        lblTitulo.setForeground(new Color(0, 100, 0));
-        lblTitulo.setBounds(50, 20, 400, 35);
+        lblTitulo.setForeground(new Color(25, 25, 112));
+        lblTitulo.setBounds(50, 20, 500, 35);
         contentPane.add(lblTitulo);
         
-        JLabel lblGracias = new JLabel("¡Gracias por tu compra!");
+        JLabel lblGracias = new JLabel("Gracias por tu compra");
         lblGracias.setHorizontalAlignment(SwingConstants.CENTER);
-        lblGracias.setFont(new Font("Tahoma", Font.ITALIC, 14));
-        lblGracias.setForeground(new Color(70, 130, 180));
+        lblGracias.setFont(new Font("Tahoma", Font.PLAIN, 16));
+        lblGracias.setForeground(new Color(25, 25, 112));
         lblGracias.setBounds(50, 55, 400, 25);
         contentPane.add(lblGracias);
         

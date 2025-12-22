@@ -21,6 +21,7 @@ import javax.swing.table.DefaultTableModel;
 
 import datos.AlmacenDatos;
 import entidades.Producto;
+import utilidades.ConfiguracionRoles;
 import utilidades.Validador;
 
 // ventana gestion de productos
@@ -36,17 +37,27 @@ public class GestionProductos extends JFrame {
     private JTextField txtStockInicial;
     
     private JFrame ventanaAnterior;
+    private boolean modoSoloLectura;
     
     private ArrayList<Producto> productosDisponibles;
     private ArrayList<Producto> todosProductos;
 
-    // constructor
+    // constructor (modo edición completo)
     public GestionProductos(JFrame anterior) {
+        this(anterior, false);
+    }
+    
+    // constructor con modo de solo lectura
+    public GestionProductos(JFrame anterior, boolean soloLectura) {
         this.ventanaAnterior = anterior;
+        this.modoSoloLectura = soloLectura;
         
         setTitle("Supermercado - Gestión de productos");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setBounds(100, 100, 850, 650);
+        
+        // Ajustar altura si es solo lectura (sin panel de agregar producto)
+        int alturaVentana = modoSoloLectura ? 570 : 650;
+        setBounds(100, 100, 850, alturaVentana);
         setLocationRelativeTo(null);
         setResizable(false);
         
@@ -121,7 +132,9 @@ public class GestionProductos extends JFrame {
         // ============ Panel de productos ============
         JPanel panelProductos = new JPanel();
         panelProductos.setBackground(new Color(255, 255, 255));
-        panelProductos.setBounds(50, 125, 750, 340);
+        // En modo solo lectura, el panel puede ser más alto ya que no hay panel de agregar
+        int alturaPanel = modoSoloLectura ? 340 : 340;
+        panelProductos.setBounds(50, 125, 750, alturaPanel);
         panelProductos.setLayout(null);
         contentPane.add(panelProductos);
         
@@ -130,8 +143,13 @@ public class GestionProductos extends JFrame {
         lblProductos.setBounds(15, 10, 300, 20);
         panelProductos.add(lblProductos);
         
-        // tabla productos
-        String[] columnasProductos = {"ID", "Descripción", "Precio", "Stock", "Agregar", "Eliminar"};
+        // tabla productos - columnas diferentes según modo
+        String[] columnasProductos;
+        if (modoSoloLectura) {
+            columnasProductos = new String[]{"ID", "Descripción", "Precio", "Stock"};
+        } else {
+            columnasProductos = new String[]{"ID", "Descripción", "Precio", "Stock", "Agregar", "Eliminar"};
+        }
         modeloTablaProductos = new DefaultTableModel(columnasProductos, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -147,81 +165,88 @@ public class GestionProductos extends JFrame {
         // configurar ancho de columnas
         tablaProductos.getColumnModel().getColumn(0).setPreferredWidth(40);
         tablaProductos.getColumnModel().getColumn(0).setMaxWidth(60);
-        tablaProductos.getColumnModel().getColumn(1).setPreferredWidth(280);
+        tablaProductos.getColumnModel().getColumn(1).setPreferredWidth(modoSoloLectura ? 400 : 280);
         tablaProductos.getColumnModel().getColumn(2).setPreferredWidth(80);
         tablaProductos.getColumnModel().getColumn(3).setPreferredWidth(60);
-        tablaProductos.getColumnModel().getColumn(4).setPreferredWidth(70);
-        tablaProductos.getColumnModel().getColumn(5).setPreferredWidth(70);
+        if (!modoSoloLectura) {
+            tablaProductos.getColumnModel().getColumn(4).setPreferredWidth(70);
+            tablaProductos.getColumnModel().getColumn(5).setPreferredWidth(70);
+        }
         
         JScrollPane scrollPaneProductos = new JScrollPane(tablaProductos);
         scrollPaneProductos.setBounds(15, 38, 720, 290);
         panelProductos.add(scrollPaneProductos);
         
         // ============ Panel agregar nuevo producto ============
-        JPanel panelNuevo = new JPanel();
-        panelNuevo.setBackground(new Color(255, 255, 255));
-        panelNuevo.setBounds(50, 475, 750, 70);
-        panelNuevo.setLayout(null);
-        contentPane.add(panelNuevo);
-        
-        JLabel lblNuevoProducto = new JLabel("Agregar nuevo producto");
-        lblNuevoProducto.setFont(new Font("Tahoma", Font.BOLD, 14));
-        lblNuevoProducto.setBounds(15, 8, 200, 20);
-        panelNuevo.add(lblNuevoProducto);
-        
-        // Descripcion
-        JLabel lblDescripcion = new JLabel("Descripción:");
-        lblDescripcion.setFont(new Font("Tahoma", Font.BOLD, 12));
-        lblDescripcion.setBounds(15, 38, 80, 20);
-        panelNuevo.add(lblDescripcion);
-        
-        txtDescripcion = new JTextField();
-        txtDescripcion.setFont(new Font("Tahoma", Font.PLAIN, 12));
-        txtDescripcion.setBounds(95, 35, 200, 25);
-        panelNuevo.add(txtDescripcion);
-        
-        // Precio
-        JLabel lblPrecio = new JLabel("Precio ($):");
-        lblPrecio.setFont(new Font("Tahoma", Font.BOLD, 12));
-        lblPrecio.setBounds(310, 38, 70, 20);
-        panelNuevo.add(lblPrecio);
-        
-        txtPrecio = new JTextField();
-        txtPrecio.setFont(new Font("Tahoma", Font.PLAIN, 12));
-        txtPrecio.setBounds(380, 35, 90, 25);
-        panelNuevo.add(txtPrecio);
-        
-        // Stock inicial
-        JLabel lblStockInicial = new JLabel("Stock inicial:");
-        lblStockInicial.setFont(new Font("Tahoma", Font.BOLD, 12));
-        lblStockInicial.setBounds(485, 38, 80, 20);
-        panelNuevo.add(lblStockInicial);
-        
-        txtStockInicial = new JTextField();
-        txtStockInicial.setFont(new Font("Tahoma", Font.PLAIN, 12));
-        txtStockInicial.setBounds(565, 35, 70, 25);
-        panelNuevo.add(txtStockInicial);
-        
-        // Boton agregar
-        JButton btnAgregarNuevo = new JButton("＋");
-        btnAgregarNuevo.setFont(new Font("Tahoma", Font.BOLD, 16));
-        btnAgregarNuevo.setBackground(new Color(34, 139, 34));
-        btnAgregarNuevo.setFocusPainted(false);
-        btnAgregarNuevo.setBounds(645, 33, 95, 28);
-        panelNuevo.add(btnAgregarNuevo);
-        
-        btnAgregarNuevo.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                agregarNuevoProducto();
-            }
-        });
+        // Solo mostrar en modo edición
+        if (!modoSoloLectura) {
+            JPanel panelNuevo = new JPanel();
+            panelNuevo.setBackground(new Color(255, 255, 255));
+            panelNuevo.setBounds(50, 475, 750, 70);
+            panelNuevo.setLayout(null);
+            contentPane.add(panelNuevo);
+            
+            JLabel lblNuevoProducto = new JLabel("Agregar nuevo producto");
+            lblNuevoProducto.setFont(new Font("Tahoma", Font.BOLD, 14));
+            lblNuevoProducto.setBounds(15, 8, 200, 20);
+            panelNuevo.add(lblNuevoProducto);
+            
+            // Descripcion
+            JLabel lblDescripcion = new JLabel("Descripción:");
+            lblDescripcion.setFont(new Font("Tahoma", Font.BOLD, 12));
+            lblDescripcion.setBounds(15, 38, 80, 20);
+            panelNuevo.add(lblDescripcion);
+            
+            txtDescripcion = new JTextField();
+            txtDescripcion.setFont(new Font("Tahoma", Font.PLAIN, 12));
+            txtDescripcion.setBounds(95, 35, 200, 25);
+            panelNuevo.add(txtDescripcion);
+            
+            // Precio
+            JLabel lblPrecio = new JLabel("Precio ($):");
+            lblPrecio.setFont(new Font("Tahoma", Font.BOLD, 12));
+            lblPrecio.setBounds(310, 38, 70, 20);
+            panelNuevo.add(lblPrecio);
+            
+            txtPrecio = new JTextField();
+            txtPrecio.setFont(new Font("Tahoma", Font.PLAIN, 12));
+            txtPrecio.setBounds(380, 35, 90, 25);
+            panelNuevo.add(txtPrecio);
+            
+            // Stock inicial
+            JLabel lblStockInicial = new JLabel("Stock inicial:");
+            lblStockInicial.setFont(new Font("Tahoma", Font.BOLD, 12));
+            lblStockInicial.setBounds(485, 38, 80, 20);
+            panelNuevo.add(lblStockInicial);
+            
+            txtStockInicial = new JTextField();
+            txtStockInicial.setFont(new Font("Tahoma", Font.PLAIN, 12));
+            txtStockInicial.setBounds(565, 35, 70, 25);
+            panelNuevo.add(txtStockInicial);
+            
+            // Boton agregar
+            JButton btnAgregarNuevo = new JButton("＋");
+            btnAgregarNuevo.setFont(new Font("Tahoma", Font.BOLD, 16));
+            btnAgregarNuevo.setBackground(new Color(34, 139, 34));
+            btnAgregarNuevo.setFocusPainted(false);
+            btnAgregarNuevo.setBounds(645, 33, 95, 28);
+            panelNuevo.add(btnAgregarNuevo);
+            
+            btnAgregarNuevo.addActionListener(new ActionListener() {
+                public void actionPerformed(ActionEvent e) {
+                    agregarNuevoProducto();
+                }
+            });
+        }
         
         // ============ Botones inferiores ============
+        // Posición Y depende de si hay panel de agregar
+        int posYVolver = modoSoloLectura ? 480 : 560;
         JButton btnVolver = new JButton("← volver");
         btnVolver.setFont(new Font("Tahoma", Font.BOLD, 12));
         btnVolver.setBackground(new Color(128, 128, 128));
         btnVolver.setFocusPainted(false);
-        btnVolver.setBounds(50, 560, 100, 35);
+        btnVolver.setBounds(50, posYVolver, 120, 35);
         contentPane.add(btnVolver);
         
         btnVolver.addActionListener(new ActionListener() {
@@ -239,6 +264,11 @@ public class GestionProductos extends JFrame {
     
     // configurar listeners de tabla
     private void configurarListenersTabla() {
+        // En modo solo lectura, no hay acciones en la tabla
+        if (modoSoloLectura) {
+            return;
+        }
+        
         tablaProductos.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
@@ -282,14 +312,24 @@ public class GestionProductos extends JFrame {
         modeloTablaProductos.setRowCount(0);
         
         for (Producto p : productosDisponibles) {
-            Object[] fila = {
-                p.getId(), 
-                p.getDescripcion(), 
-                String.format("$%.2f", p.getPrecio()), 
-                p.getStock(),
-                "➕",
-                "❌"
-            };
+            Object[] fila;
+            if (modoSoloLectura) {
+                fila = new Object[]{
+                    p.getId(), 
+                    p.getDescripcion(), 
+                    String.format("$%.2f", p.getPrecio()), 
+                    p.getStock()
+                };
+            } else {
+                fila = new Object[]{
+                    p.getId(), 
+                    p.getDescripcion(), 
+                    String.format("$%.2f", p.getPrecio()), 
+                    p.getStock(),
+                    "➕",
+                    "❌"
+                };
+            }
             modeloTablaProductos.addRow(fila);
         }
     }

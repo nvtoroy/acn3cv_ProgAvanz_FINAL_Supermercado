@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.List;
 
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -14,6 +15,7 @@ import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 
 import entidades.Empleado;
+import utilidades.ConfiguracionRoles;
 
 // menu principal
 public class MenuPrincipal extends JFrame {
@@ -21,14 +23,31 @@ public class MenuPrincipal extends JFrame {
     private static final long serialVersionUID = 1L;
     private JPanel contentPane;
     private Empleado empleadoActual;
+    
+    // Constantes de diseño
+    private static final int BUTTON_WIDTH = 300;
+    private static final int BUTTON_HEIGHT = 40;
+    private static final int BUTTON_SPACING = 50;
+    private static final int PANEL_PADDING = 20;
+    private static final int BASE_WINDOW_HEIGHT = 210; // altura base sin botones
+    private static final int PANEL_START_X = 100;
+    private static final int BUTTON_START_X = 50;
 
     // constructor
     public MenuPrincipal(Empleado empleado) {
         this.empleadoActual = empleado;
         
+        // Obtener opciones de menú según el rol
+        List<String> opcionesMenu = ConfiguracionRoles.obtenerOpcionesMenu(empleado.getCargo());
+        int cantidadBotones = opcionesMenu.size();
+        
+        // Calcular dimensiones dinámicas
+        int panelHeight = PANEL_PADDING * 2 + (cantidadBotones * BUTTON_SPACING);
+        int windowHeight = BASE_WINDOW_HEIGHT + panelHeight;
+        
         setTitle("Supermercado - Menú principal");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setBounds(100, 100, 600, 460);
+        setBounds(100, 100, 600, windowHeight);
         setLocationRelativeTo(null);
         setResizable(false);
         
@@ -57,69 +76,27 @@ public class MenuPrincipal extends JFrame {
         // Panel de botones
         JPanel panelBotones = new JPanel();
         panelBotones.setBackground(new Color(255, 255, 255));
-        panelBotones.setBounds(100, 100, 400, 250);
+        panelBotones.setBounds(PANEL_START_X, 100, 400, panelHeight);
         panelBotones.setLayout(null);
         contentPane.add(panelBotones);
         
-        int buttonWidth = 300;
-        int buttonHeight = 40;
-        int startX = 50;
-        int startY = 20;
-        int spacing = 50;
-        
-        // btn gestion de productos (reemplaza: cargar producto, eliminar, modificar precio, cargar stock)
-        JButton btnGestionProductos = crearBoton("Gestión de productos", new Color(34, 139, 34));
-        btnGestionProductos.setBounds(startX, startY, buttonWidth, buttonHeight);
-        panelBotones.add(btnGestionProductos);
-        
-        btnGestionProductos.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                abrirGestionProductos();
-            }
-        });
-        
-        // btn compra
-        JButton btnCompra = crearBoton("Realizar compra", new Color(75, 0, 130));
-        btnCompra.setBounds(startX, startY + spacing, buttonWidth, buttonHeight);
-        panelBotones.add(btnCompra);
-        
-        btnCompra.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                abrirCompra();
-            }
-        });
-        
-        // btn cerrar tienda
-        JButton btnCerrarTienda = crearBoton("Cerrar tienda", new Color(128, 0, 0));
-        btnCerrarTienda.setBounds(startX, startY + spacing * 2, buttonWidth, buttonHeight);
-        panelBotones.add(btnCerrarTienda);
-        
-        btnCerrarTienda.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                abrirCerrarTienda();
-            }
-        });
-        
-        // btn registrar empleado (solo administrador)
-        if (empleado.getCargo().equalsIgnoreCase("administrador")) {
-            JButton btnRegistrarEmpleado = crearBoton("Registrar empleado", new Color(0, 100, 0));
-            btnRegistrarEmpleado.setBounds(startX, startY + spacing * 3, buttonWidth, buttonHeight);
-            panelBotones.add(btnRegistrarEmpleado);
-            
-            btnRegistrarEmpleado.addActionListener(new ActionListener() {
-                public void actionPerformed(ActionEvent e) {
-                    abrirRegistroEmpleado();
-                }
-            });
+        // Crear botones dinámicamente según las opciones del rol
+        int botonIndex = 0;
+        for (String opcion : opcionesMenu) {
+            JButton btn = crearBotonMenu(opcion);
+            btn.setBounds(BUTTON_START_X, PANEL_PADDING + (botonIndex * BUTTON_SPACING), BUTTON_WIDTH, BUTTON_HEIGHT);
+            panelBotones.add(btn);
+            configurarAccionBoton(btn, opcion);
+            botonIndex++;
         }
         
         // btn cerrar sesion
+        int posYCerrarSesion = 100 + panelHeight + 20;
         JButton btnCerrarSesion = new JButton("Cerrar sesión");
         btnCerrarSesion.setFont(new Font("Tahoma", Font.BOLD, 14));
         btnCerrarSesion.setBackground(new Color(128, 128, 128));
         btnCerrarSesion.setFocusPainted(false);
-        btnCerrarSesion.setBounds(225, 370, 150, 35);
-        btnCerrarSesion.setFocusPainted(false);
+        btnCerrarSesion.setBounds(225, posYCerrarSesion, 150, 35);
         contentPane.add(btnCerrarSesion);
         
         btnCerrarSesion.addActionListener(new ActionListener() {
@@ -129,17 +106,44 @@ public class MenuPrincipal extends JFrame {
         });
     }
     
-    // crear boton
-    private JButton crearBoton(String texto, Color color) {
-        JButton boton = new JButton(texto);
+    // Crear botón de menú
+    private JButton crearBotonMenu(String opcion) {
+        JButton boton = new JButton(opcion);
         boton.setFont(new Font("Tahoma", Font.BOLD, 14));
-        boton.setBackground(color);
+        boton.setBackground(new Color(70, 130, 180));
         boton.setFocusPainted(false);
         return boton;
     }
     
+    // Configurar acción del botón según opción
+    private void configurarAccionBoton(JButton btn, String opcion) {
+        btn.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                switch (opcion) {
+                    case ConfiguracionRoles.MENU_GESTION_PRODUCTOS:
+                        abrirGestionProductos();
+                        break;
+                    case ConfiguracionRoles.MENU_REALIZAR_COMPRA:
+                        abrirCompra();
+                        break;
+                    case ConfiguracionRoles.MENU_CERRAR_TIENDA:
+                        abrirCerrarTienda();
+                        break;
+                    case ConfiguracionRoles.MENU_REGISTRAR_EMPLEADO:
+                        abrirRegistroEmpleado();
+                        break;
+                    case ConfiguracionRoles.MENU_COMPRAS_DEL_DIA:
+                        abrirComprasDelDia();
+                        break;
+                }
+            }
+        });
+    }
+    
     private void abrirGestionProductos() {
-        GestionProductos ventana = new GestionProductos(this);
+        // Revisor solo puede ver (solo lectura)
+        boolean soloLectura = !ConfiguracionRoles.puedeEditarProductos(empleadoActual.getCargo());
+        GestionProductos ventana = new GestionProductos(this, soloLectura);
         ventana.setVisible(true);
         this.setVisible(false);
     }
@@ -162,6 +166,12 @@ public class MenuPrincipal extends JFrame {
         this.setVisible(false);
     }
     
+    private void abrirComprasDelDia() {
+        ComprasDelDia ventana = new ComprasDelDia(this, empleadoActual);
+        ventana.setVisible(true);
+        this.setVisible(false);
+    }
+    
     private void cerrarSesion() {
         int opcion = JOptionPane.showConfirmDialog(this, 
             "Estás seguro?", 
@@ -175,9 +185,7 @@ public class MenuPrincipal extends JFrame {
         }
     }
     
-    /**
-     * Obtiene el empleado actual
-     */
+    // Obtiene el empleado actual
     public Empleado getEmpleadoActual() {
         return empleadoActual;
     }

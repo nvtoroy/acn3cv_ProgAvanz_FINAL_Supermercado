@@ -5,7 +5,6 @@ import entidades.Producto;
 import entidades.Ticket;
 
 import java.util.ArrayList;
-import java.util.List;
 
 public class AlmacenDatos {
     
@@ -45,7 +44,8 @@ public class AlmacenDatos {
     private void cargarDatosPrueba() {
         // empleado admin
         empleados.add(new Empleado("Admin", "Sistema", "12345678", "1122334455", "Administrador", "admin123"));
-        empleados.add(new Empleado("Juan", "Pérez", "87654321", "1155667788", "Cajero", "cajero123"));
+        empleados.add(new Empleado("Juan", "Pérez", "12312312", "1155667788", "Cajero", "cajero123"));
+        empleados.add(new Empleado("María", "González", "11223344", "1166778899", "Revisor", "revisor123"));
         
         // productos de prueba
         productos.add(new Producto(1, "Leche La Serenísima 1L", 850.00, 50));
