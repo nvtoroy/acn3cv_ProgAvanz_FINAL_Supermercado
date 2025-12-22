@@ -43,7 +43,7 @@ public class Registro extends JFrame {
         
         setTitle("Supermercado - Registro de empleado");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setBounds(100, 100, 500, 580);
+        setBounds(100, 100, 500, 500);
         setLocationRelativeTo(null);
         setResizable(false);
         
@@ -154,11 +154,11 @@ public class Registro extends JFrame {
         panelForm.add(txtConfirmarClave);
         
         // btn registrar
-        JButton btnRegistrar = new JButton("registrar empleado");
+        JButton btnRegistrar = new JButton("REGISTRAR EMPLEADO");
         btnRegistrar.setFont(new Font("Tahoma", Font.BOLD, 14));
         btnRegistrar.setBackground(new Color(34, 139, 34));
         btnRegistrar.setFocusPainted(false);
-        btnRegistrar.setBounds(150, 410, 200, 35);
+        btnRegistrar.setBounds(150, 405, 200, 40);
         contentPane.add(btnRegistrar);
         
         // accion registrar
@@ -170,10 +170,10 @@ public class Registro extends JFrame {
         
         // btn volver
         JButton btnVolver = new JButton("← volver");
-        btnVolver.setFont(new Font("Tahoma", Font.BOLD, 14));
+        btnVolver.setFont(new Font("Tahoma", Font.BOLD, 12));
         btnVolver.setBackground(new Color(128, 128, 128));
         btnVolver.setFocusPainted(false);
-        btnVolver.setBounds(50, 500, 150, 35);
+        btnVolver.setBounds(50, 405, 100, 35);
         contentPane.add(btnVolver);
         
         // accion volver

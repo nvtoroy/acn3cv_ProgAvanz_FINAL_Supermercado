@@ -117,6 +117,7 @@ public class Ticket {
         sb.append("=============== TICKET ===============\n");
         sb.append("Ticket #").append(id).append("\n");
         sb.append("Cliente: ").append(cliente.getNombreCompleto()).append("\n");
+        sb.append("DNI: ").append(cliente.getDni()).append("\n");
         sb.append("Teléfono: ").append(cliente.getTelefono()).append("\n");
         sb.append("Fecha: ").append(getFechaHoraFormateada()).append("\n");
         sb.append("--------------------------------------\n");

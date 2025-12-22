@@ -203,8 +203,8 @@ public class GestionProductos extends JFrame {
         panelNuevo.add(txtStockInicial);
         
         // Boton agregar
-        JButton btnAgregarNuevo = new JButton("＋ agregar");
-        btnAgregarNuevo.setFont(new Font("Tahoma", Font.BOLD, 12));
+        JButton btnAgregarNuevo = new JButton("＋");
+        btnAgregarNuevo.setFont(new Font("Tahoma", Font.BOLD, 16));
         btnAgregarNuevo.setBackground(new Color(34, 139, 34));
         btnAgregarNuevo.setFocusPainted(false);
         btnAgregarNuevo.setBounds(645, 33, 95, 28);
@@ -221,7 +221,7 @@ public class GestionProductos extends JFrame {
         btnVolver.setFont(new Font("Tahoma", Font.BOLD, 12));
         btnVolver.setBackground(new Color(128, 128, 128));
         btnVolver.setFocusPainted(false);
-        btnVolver.setBounds(50, 560, 140, 35);
+        btnVolver.setBounds(50, 560, 100, 35);
         contentPane.add(btnVolver);
         
         btnVolver.addActionListener(new ActionListener() {
@@ -331,8 +331,6 @@ public class GestionProductos extends JFrame {
         JTextField txtNuevaDescripcion = new JTextField(producto.getDescripcion());
         
         Object[] mensaje = {
-            "Editar descripción de: " + producto.getDescripcion(),
-            "",
             "Nueva descripción:",
             txtNuevaDescripcion
         };
@@ -376,9 +374,6 @@ public class GestionProductos extends JFrame {
         JTextField txtNuevoPrecio = new JTextField(String.format("%.2f", producto.getPrecio()));
         
         Object[] mensaje = {
-            "Editar precio de: " + producto.getDescripcion(),
-            "Precio actual: $" + String.format("%.2f", producto.getPrecio()),
-            "",
             "Nuevo precio ($):",
             txtNuevoPrecio
         };
@@ -431,9 +426,6 @@ public class GestionProductos extends JFrame {
         JTextField txtNuevoStock = new JTextField(String.valueOf(producto.getStock()));
         
         Object[] mensaje = {
-            "Editar stock de: " + producto.getDescripcion(),
-            "Stock actual: " + producto.getStock() + " unidades",
-            "",
             "Nuevo stock:",
             txtNuevoStock
         };
@@ -486,10 +478,8 @@ public class GestionProductos extends JFrame {
         JTextField txtCantidad = new JTextField();
         
         Object[] mensaje = {
-            "Agregar stock a: " + producto.getDescripcion(),
-            "Stock actual: " + producto.getStock() + " unidades",
-            "",
-            "Cantidad a agregar:",
+            "Stock actual:\n>>> " + producto.getStock(),
+            "\nCantidad a agregar:",
             txtCantidad
         };
         
@@ -539,12 +529,9 @@ public class GestionProductos extends JFrame {
     // eliminar producto
     private void eliminarProducto(Producto producto) {
         Object[] mensaje = {
-            "⚠️ ADVERTENCIA: Esta acción es irreversible",
-            "",
-            "El producto '" + producto.getDescripcion() + "' será eliminado",
-            "permanentemente de la base de datos.",
-            "",
-            "¿Estás seguro de continuar?"
+            "Vas a eliminar permanentemente el producto de la BD:\n\n>>> '" + producto.getDescripcion() + "'\n\n",
+            "!!! Acción es irreversible !!!\n",
+            "Estás seguro?"
         };
         
         int resultado = JOptionPane.showConfirmDialog(

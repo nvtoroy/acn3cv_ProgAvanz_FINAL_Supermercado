@@ -94,11 +94,10 @@ public class CerrarTienda extends JFrame {
         
         // btn volver
         JButton btnVolver = new JButton("← volver");
-        btnVolver.setFont(new Font("Tahoma", Font.BOLD, 14));
+        btnVolver.setFont(new Font("Tahoma", Font.BOLD, 12));
         btnVolver.setBackground(new Color(128, 128, 128));
         btnVolver.setFocusPainted(false);
-        btnVolver.setBounds(50, 460, 150, 40);
-        btnVolver.setFocusPainted(false);
+        btnVolver.setBounds(50, 460, 100, 35);
         contentPane.add(btnVolver);
         
         btnVolver.addActionListener(new ActionListener() {
@@ -108,12 +107,11 @@ public class CerrarTienda extends JFrame {
         });
         
         // btn confirmar
-        JButton btnConfirmarCierre = new JButton("confirmar cierre");
+        JButton btnConfirmarCierre = new JButton("CONFIRMAR CIERRE");
         btnConfirmarCierre.setFont(new Font("Tahoma", Font.BOLD, 14));
         btnConfirmarCierre.setBackground(new Color(139, 0, 0));
         btnConfirmarCierre.setFocusPainted(false);
-        btnConfirmarCierre.setBounds(400, 460, 150, 40);
-        btnConfirmarCierre.setFocusPainted(false);
+        btnConfirmarCierre.setBounds(200, 460, 200, 40);
         contentPane.add(btnConfirmarCierre);
         
         btnConfirmarCierre.addActionListener(new ActionListener() {

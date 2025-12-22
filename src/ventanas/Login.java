@@ -112,7 +112,7 @@ public class Login extends JFrame {
         btnVolver.setFont(new Font("Tahoma", Font.BOLD, 12));
         btnVolver.setBackground(new Color(128, 128, 128));
         btnVolver.setFocusPainted(false);
-        btnVolver.setBounds(70, 325, 120, 30);
+        btnVolver.setBounds(75, 325, 100, 35);
         contentPane.add(btnVolver);
         
         btnVolver.addActionListener(new ActionListener() {

@@ -64,7 +64,7 @@ public class Compra extends JFrame {
         
         setTitle("Supermercado - Realizar compra");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setBounds(100, 100, 850, 800);
+        setBounds(100, 100, 850, 815);
         setLocationRelativeTo(null);
         setResizable(false);
         
@@ -169,7 +169,7 @@ public class Compra extends JFrame {
         
         txtBuscar = new JTextField();
         txtBuscar.setFont(new Font("Tahoma", Font.PLAIN, 13));
-        txtBuscar.setBounds(145, 18, 515, 25);
+        txtBuscar.setBounds(145, 18, 460, 25);
         panelBuscar.add(txtBuscar);
         
         // boton buscar
@@ -177,8 +177,24 @@ public class Compra extends JFrame {
         btnBuscar.setFont(new Font("Tahoma", Font.BOLD, 16));
         btnBuscar.setBackground(new Color(70, 130, 180));
         btnBuscar.setFocusPainted(false);
-        btnBuscar.setBounds(680, 18, 50, 25);
+        btnBuscar.setBounds(625, 18, 50, 25);
         panelBuscar.add(btnBuscar);
+        
+        // boton actualizar lista
+        JButton btnActualizar = new JButton("🔄");
+        btnActualizar.setFont(new Font("Tahoma", Font.BOLD, 16));
+        btnActualizar.setBackground(new Color(255, 165, 0));
+        btnActualizar.setFocusPainted(false);
+        btnActualizar.setToolTipText("Actualizar lista");
+        btnActualizar.setBounds(680, 18, 50, 25);
+        panelBuscar.add(btnActualizar);
+        
+        btnActualizar.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                cargarProductos();
+                txtBuscar.setText("");
+            }
+        });
         
         btnBuscar.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
@@ -332,7 +348,7 @@ public class Compra extends JFrame {
         btnComprar.setFont(new Font("Tahoma", Font.BOLD, 14));
         btnComprar.setBackground(new Color(70, 130, 180));
         btnComprar.setFocusPainted(false);
-        btnComprar.setBounds(325, 720, 200, 40);
+        btnComprar.setBounds(325, 725, 200, 40);
         contentPane.add(btnComprar);
         
         btnComprar.addActionListener(new ActionListener() {
@@ -345,7 +361,7 @@ public class Compra extends JFrame {
         btnVolver.setFont(new Font("Tahoma", Font.BOLD, 12));
         btnVolver.setBackground(new Color(128, 128, 128));
         btnVolver.setFocusPainted(false);
-        btnVolver.setBounds(50, 720, 140, 35);
+        btnVolver.setBounds(50, 725, 100, 35);
         contentPane.add(btnVolver);
         
         btnVolver.addActionListener(new ActionListener() {

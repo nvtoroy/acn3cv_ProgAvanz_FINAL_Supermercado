@@ -34,7 +34,7 @@ public class VistaTicket extends JFrame {
         
         setTitle("Supermercado - Ticket de compra");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setBounds(100, 100, 500, 600);
+        setBounds(100, 100, 500, 590);
         setLocationRelativeTo(null);
         setResizable(false);
         
@@ -72,10 +72,10 @@ public class VistaTicket extends JFrame {
         
         // btn volver
         JButton btnVolver = new JButton("← volver al menú");
-        btnVolver.setFont(new Font("Tahoma", Font.BOLD, 14));
-        btnVolver.setBackground(new Color(70, 130, 180));
+        btnVolver.setFont(new Font("Tahoma", Font.BOLD, 12));
+        btnVolver.setBackground(new Color(128, 128, 128));
         btnVolver.setFocusPainted(false);
-        btnVolver.setBounds(175, 510, 150, 40);
+        btnVolver.setBounds(50, 505, 150, 35);
         contentPane.add(btnVolver);
         
         btnVolver.addActionListener(new ActionListener() {

@@ -94,7 +94,7 @@ public class SeleccionTipoUsuario extends JFrame {
         btnSalir.setFont(new Font("Tahoma", Font.BOLD, 12));
         btnSalir.setBackground(new Color(128, 128, 128));
         btnSalir.setFocusPainted(false);
-        btnSalir.setBounds(200, 325, 100, 30);
+        btnSalir.setBounds(190, 325, 120, 35);
         contentPane.add(btnSalir);
 
         btnSalir.addActionListener(new ActionListener() {
