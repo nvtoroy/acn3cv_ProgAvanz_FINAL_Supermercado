@@ -8,8 +8,6 @@ import java.util.List;
 // ticket de compra
 public class Ticket {
     
-    private static int contadorId = 1;
-    
     private int id;
     private Cliente cliente;
     private List<DetalleTicket> detalles;
@@ -21,14 +19,12 @@ public class Ticket {
     
     // constructor vacio
     public Ticket() {
-        this.id = contadorId++;
         this.detalles = new ArrayList<>();
         this.fechaHora = LocalDateTime.now();
     }
     
     // constructor con datos
     public Ticket(Cliente cliente, String formaPago) {
-        this.id = contadorId++;
         this.cliente = cliente;
         this.formaPago = formaPago;
         this.detalles = new ArrayList<>();
@@ -80,6 +76,21 @@ public class Ticket {
     
     public LocalDateTime getFechaHora() {
         return fechaHora;
+    }
+    
+    // Métodos para cargar desde BD (usados por TicketDAO)
+    public void setIdFromDB(int id) {
+        this.id = id;
+    }
+    
+    public void setFechaHoraFromDB(LocalDateTime fechaHora) {
+        this.fechaHora = fechaHora;
+    }
+    
+    public void setTotalesFromDB(double subtotal, double descuento, double total) {
+        this.subtotal = subtotal;
+        this.descuento = descuento;
+        this.total = total;
     }
     
     // agregar detalle

@@ -1,18 +1,82 @@
-## Getting Started
+# SUPERMERCADO - Sistema de Gestión
 
-Welcome to the VS Code Java world. Here is a guideline to help you get started to write Java code in Visual Studio Code.
+Sistema de gestión de supermercado desarrollado en **Java Swing** con **MySQL**.
 
-## Folder Structure
 
-The workspace contains two folders by default, where:
+## Instalación y Ejecución
 
-- `src`: the folder to maintain sources
-- `lib`: the folder to maintain dependencies
+### 1. Crear la BD
+1. Iniciar MySQL
+2. Ejecutar el script:
+```bash
+mysql -u root < bd/supermercado_FINAL.sql
+```
 
-Meanwhile, the compiled output files will be generated in the `bin` folder by default.
+### 2. Compilar el Proyecto
+```bash
+find src -name "*.java" -print0 | xargs -0 javac -cp "lib/*:src" -d build/classes
+```
 
-> If you want to customize the folder structure, open `.vscode/settings.json` and update the related settings there.
+### 3. Ejecutar
+```bash
+java -cp "lib/*:build/classes" Main
+```
 
-## Dependency Management
 
-The `JAVA PROJECTS` view allows you to manage your dependencies. More details can be found [here](https://github.com/microsoft/vscode-java-dependency#manage-dependencies).
+## Estructura del Proyecto
+
+```
+src/
+├── Main.java                    # punto de entrada
+├── conexion/
+│   └── Conexion.java           # singleton de conexión a BD
+├── dao/
+│   ├── ClienteDAO.java         # CRUD de clientes
+│   ├── EmpleadoDAO.java        # CRUD de empleados
+│   ├── ProductoDAO.java        # CRUD de productos
+│   └── TicketDAO.java          # CRUD de tickets
+├── datos/
+│   └── AlmacenDatos.java       # fachada de acceso a datos
+├── entidades/
+│   ├── Cliente.java
+│   ├── DetalleTicket.java
+│   ├── Empleado.java
+│   ├── Producto.java
+│   └── Ticket.java
+├── utilidades/
+│   ├── ConfiguracionRoles.java
+│   ├── ManejadorErrores.java
+│   └── Validador.java
+└── ventanas/
+    ├── CerrarTienda.java
+    ├── Compra.java
+    ├── ComprasDelDia.java
+    ├── GestionProductos.java
+    ├── Login.java
+    ├── MenuPrincipal.java
+    ├── Registro.java
+    ├── SeleccionTipoUsuario.java
+    └── VistaTicket.java
+bd/
+└── supermercado_FINAL.sql      # Script de creación de BD
+lib/
+└── mysql-connector-j-8.0.33.jar # Driver JDBC MySQL
+```
+
+
+## Usuarios de Prueba
+
+| DNI      | Contraseña  | Cargo         |
+|----------|-------------|---------------|
+| 12345678 | admin123    | Administrador |
+| 12312312 | cajero123   | Cajero        |
+| 11223344 | revisor123  | Revisor       |
+
+## Base de Datos
+
+### Tablas
+- **empleados** - datos de empleados del supermercado
+- **productos** - catálogo de productos
+- **clientes** - datos de clientes que realizan compras
+- **tickets** - tickets/recibos de compra
+- **detalle_tickets** - detalle de productos en cada ticket

@@ -61,7 +61,7 @@ public class VistaTicket extends JFrame {
         
         // area ticket
         txtTicket = new JTextArea();
-        txtTicket.setFont(new Font("Courier New", Font.PLAIN, 12));
+        txtTicket.setFont(new Font("Courier New", Font.PLAIN, 14));
         txtTicket.setEditable(false);
         txtTicket.setBackground(Color.WHITE);
         txtTicket.setForeground(Color.BLACK);

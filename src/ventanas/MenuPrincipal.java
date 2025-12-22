@@ -149,7 +149,7 @@ public class MenuPrincipal extends JFrame {
     }
     
     private void abrirCompra() {
-        Compra ventana = new Compra(this, empleadoActual);
+        Compra ventana = new Compra(this);
         ventana.setVisible(true);
         this.setVisible(false);
     }

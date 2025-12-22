@@ -1,5 +1,8 @@
 package datos;
 
+import dao.EmpleadoDAO;
+import dao.ProductoDAO;
+import dao.TicketDAO;
 import entidades.Empleado;
 import entidades.Producto;
 import entidades.Ticket;
@@ -10,26 +13,21 @@ public class AlmacenDatos {
     
     private static AlmacenDatos instancia;
     
-    // listas
-    private ArrayList<Empleado> empleados;
-    private ArrayList<Producto> productos;
-    private ArrayList<Ticket> tickets;
+    // DAOs para acceso a BD
+    private EmpleadoDAO empleadoDAO;
+    private ProductoDAO productoDAO;
+    private TicketDAO ticketDAO;
     
-    // contador de ids
-    private int siguienteIdProducto;
-    
-    // plata del dia
-    private double recaudacionDia;
+    // Cache local para mejorar rendimiento
+    private ArrayList<Producto> cacheProductos;
+    private boolean cacheProductosValido;
     
     // constructor privado
     private AlmacenDatos() {
-        empleados = new ArrayList<>();
-        productos = new ArrayList<>();
-        tickets = new ArrayList<>();
-        recaudacionDia = 0.0;
-        
-        // cargar datos de prueba
-        cargarDatosPrueba();
+        empleadoDAO = new EmpleadoDAO();
+        productoDAO = new ProductoDAO();
+        ticketDAO = new TicketDAO();
+        cacheProductosValido = false;
     }
     
     // obtener instancia
@@ -40,127 +38,88 @@ public class AlmacenDatos {
         return instancia;
     }
     
-    // datos de prueba
-    private void cargarDatosPrueba() {
-        // empleado admin
-        empleados.add(new Empleado("Admin", "Sistema", "12345678", "1122334455", "Administrador", "admin123"));
-        empleados.add(new Empleado("Juan", "Pérez", "12312312", "1155667788", "Cajero", "cajero123"));
-        empleados.add(new Empleado("María", "González", "11223344", "1166778899", "Revisor", "revisor123"));
-        
-        // productos de prueba
-        productos.add(new Producto(1, "Leche La Serenísima 1L", 850.00, 50));
-        productos.add(new Producto(2, "Pan Lactal Bimbo", 1200.00, 30));
-        productos.add(new Producto(3, "Arroz Gallo 1kg", 1500.00, 40));
-        productos.add(new Producto(4, "Fideos Matarazzo 500g", 900.00, 60));
-        productos.add(new Producto(5, "Aceite Natura 1.5L", 2500.00, 25));
-        productos.add(new Producto(6, "Azúcar Ledesma 1kg", 1100.00, 45));
-        productos.add(new Producto(7, "Yerba Taragüí 1kg", 3200.00, 35));
-        productos.add(new Producto(8, "Coca-Cola 2.25L", 1800.00, 80));
-        productos.add(new Producto(9, "Galletitas Oreo", 950.00, 55));
-        productos.add(new Producto(10, "Queso Cremoso 1kg", 4500.00, 15));
-        
-        siguienteIdProducto = 11;
+    // invalidar cache (llamar después de modificaciones)
+    public void invalidarCacheProductos() {
+        cacheProductosValido = false;
     }
     
     // --- EMPLEADOS ---
     
     // lista de empleados
     public ArrayList<Empleado> obtenerEmpleados() {
-        return empleados;
+        return empleadoDAO.obtenerTodos();
     }
     
     // buscar por dni
     public Empleado buscarEmpleadoPorDni(String dni) {
-        for (Empleado emp : empleados) {
-            if (emp.getDni().equals(dni)) {
-                return emp;
-            }
-        }
-        return null;
+        return empleadoDAO.buscarPorDni(dni);
     }
     
     // valida usuario y clave, devuelve null si no existe
     public Empleado validarCredenciales(String dni, String clave) {
-        Empleado emp = buscarEmpleadoPorDni(dni);
-        if (emp != null && emp.getClave().equals(clave)) {
-            return emp;
-        }
-        return null;
+        return empleadoDAO.validarCredenciales(dni, clave);
     }
     
     // registra empleado, false si ya existe el dni
     public boolean registrarEmpleado(Empleado empleado) {
-        // ver que no exista dni
-        if (buscarEmpleadoPorDni(empleado.getDni()) != null) {
-            return false;
-        }
-        empleados.add(empleado);
-        return true;
+        return empleadoDAO.registrar(empleado);
     }
     
     // --- PRODUCTOS ---
     
     // todos los productos
     public ArrayList<Producto> obtenerProductos() {
-        return productos;
+        if (!cacheProductosValido) {
+            cacheProductos = productoDAO.obtenerTodos();
+            cacheProductosValido = true;
+        }
+        return new ArrayList<>(cacheProductos);
     }
     
     // solo los q tienen stock
     public ArrayList<Producto> obtenerProductosConStock() {
-        ArrayList<Producto> conStock = new ArrayList<>();
-        for (Producto p : productos) {
-            if (p.getStock() > 0) {
-                conStock.add(p);
-            }
-        }
-        return conStock;
+        return productoDAO.obtenerConStock();
     }
     
     // buscar por id
     public Producto buscarProductoPorId(int id) {
-        for (Producto p : productos) {
-            if (p.getId() == id) {
-                return p;
-            }
-        }
-        return null;
+        return productoDAO.buscarPorId(id);
     }
     
     // buscar por nombre
     public Producto buscarProductoPorDescripcion(String descripcion) {
-        for (Producto p : productos) {
-            if (p.getDescripcion().toLowerCase().contains(descripcion.toLowerCase())) {
-                return p;
-            }
-        }
-        return null;
+        ArrayList<Producto> productos = productoDAO.buscarPorDescripcion(descripcion);
+        return productos.isEmpty() ? null : productos.get(0);
+    }
+    
+    // buscar productos por descripcion (lista)
+    public ArrayList<Producto> buscarProductosPorDescripcion(String descripcion) {
+        return productoDAO.buscarPorDescripcion(descripcion);
     }
     
     // agregar producto, devuelve el id
     public int agregarProducto(Producto producto) {
-        producto.setId(siguienteIdProducto);
-        productos.add(producto);
-        return siguienteIdProducto++;
+        int id = productoDAO.agregar(producto);
+        invalidarCacheProductos();
+        return id;
     }
     
     // eliminar producto
     public boolean eliminarProducto(int id) {
-        Producto p = buscarProductoPorId(id);
-        if (p != null) {
-            productos.remove(p);
-            return true;
+        boolean resultado = productoDAO.eliminar(id);
+        if (resultado) {
+            invalidarCacheProductos();
         }
-        return false;
+        return resultado;
     }
     
     // cambiar precio
     public boolean modificarPrecioProducto(int id, double nuevoPrecio) {
-        Producto p = buscarProductoPorId(id);
-        if (p != null) {
-            p.setPrecio(nuevoPrecio);
-            return true;
+        boolean resultado = productoDAO.actualizarPrecio(id, nuevoPrecio);
+        if (resultado) {
+            invalidarCacheProductos();
         }
-        return false;
+        return resultado;
     }
     
     // alias para actualizar precio
@@ -170,75 +129,73 @@ public class AlmacenDatos {
     
     // actualizar descripcion
     public boolean actualizarDescripcionProducto(int id, String nuevaDescripcion) {
-        Producto p = buscarProductoPorId(id);
-        if (p != null) {
-            p.setDescripcion(nuevaDescripcion);
-            return true;
+        boolean resultado = productoDAO.actualizarDescripcion(id, nuevaDescripcion);
+        if (resultado) {
+            invalidarCacheProductos();
         }
-        return false;
+        return resultado;
     }
     
     // establecer stock a un valor especifico
     public boolean establecerStock(int id, int nuevoStock) {
-        Producto p = buscarProductoPorId(id);
-        if (p != null) {
-            p.setStock(nuevoStock);
-            return true;
+        boolean resultado = productoDAO.establecerStock(id, nuevoStock);
+        if (resultado) {
+            invalidarCacheProductos();
         }
-        return false;
+        return resultado;
     }
     
     // agregar stock
     public boolean agregarStock(int id, int cantidad) {
-        Producto p = buscarProductoPorId(id);
-        if (p != null) {
-            p.aumentarStock(cantidad);
-            return true;
+        boolean resultado = productoDAO.agregarStock(id, cantidad);
+        if (resultado) {
+            invalidarCacheProductos();
         }
-        return false;
+        return resultado;
     }
     
     // bajar stock
     public boolean reducirStock(int id, int cantidad) {
-        Producto p = buscarProductoPorId(id);
-        if (p != null && p.getStock() >= cantidad) {
-            p.reducirStock(cantidad);
-            return true;
+        boolean resultado = productoDAO.reducirStock(id, cantidad);
+        if (resultado) {
+            invalidarCacheProductos();
         }
-        return false;
+        return resultado;
     }
     
     // --- TICKETS ---
     
     // todos los tickets
     public ArrayList<Ticket> obtenerTickets() {
-        return tickets;
+        return ticketDAO.obtenerTodos();
     }
     
     // tickets del dia
     public ArrayList<Ticket> obtenerTicketsDelDia() {
-        return tickets;
+        return ticketDAO.obtenerTicketsDelDia();
     }
     
-    // guardar ticket
-    public void registrarTicket(Ticket ticket) {
-        tickets.add(ticket);
-        recaudacionDia += ticket.getTotal();
+    // guardar ticket (devuelve el ID del ticket o -1 si falló)
+    public int registrarTicket(Ticket ticket) {
+        int id = ticketDAO.registrar(ticket);
+        if (id > 0) {
+            invalidarCacheProductos(); // el stock cambió
+        }
+        return id;
     }
     
     // plata del dia
     public double obtenerRecaudacionDia() {
-        return recaudacionDia;
+        return ticketDAO.obtenerRecaudacionDia();
     }
     
     // cantidad de ventas
     public int obtenerCantidadVentas() {
-        return tickets.size();
+        return ticketDAO.obtenerCantidadVentasDia();
     }
     
-    // resetear todo
-    public void reiniciarRecaudacion() {
-        recaudacionDia = 0.0;
-        tickets.clear();
+    // total de descuentos del dia
+    public double obtenerDescuentosDia() {
+        return ticketDAO.obtenerDescuentosDia();
     }
 }

@@ -106,7 +106,7 @@ public class SeleccionTipoUsuario extends JFrame {
     
     // abrir compra para cliente
     private void abrirCompraCliente() {
-        Compra ventanaCompra = new Compra(this, null);
+        Compra ventanaCompra = new Compra(this);
         ventanaCompra.setVisible(true);
         this.setVisible(false);
     }

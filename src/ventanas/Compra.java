@@ -26,7 +26,6 @@ import javax.swing.table.DefaultTableModel;
 import datos.AlmacenDatos;
 import entidades.Cliente;
 import entidades.DetalleTicket;
-import entidades.Empleado;
 import entidades.Producto;
 import entidades.Ticket;
 import utilidades.Validador;
@@ -50,16 +49,14 @@ public class Compra extends JFrame {
     private JLabel lblTotal;
     
     private JFrame ventanaAnterior;
-    private Empleado empleadoActual;
     
     private ArrayList<Producto> productosDisponibles;
     private ArrayList<Producto> todosProductos;
     private Map<Integer, Integer> carrito; // productoId -> cantidad
 
     // constructor
-    public Compra(JFrame anterior, Empleado empleado) {
+    public Compra(JFrame anterior) {
         this.ventanaAnterior = anterior;
-        this.empleadoActual = empleado;
         this.carrito = new HashMap<>();
         
         setTitle("Supermercado - Realizar compra");
@@ -758,14 +755,22 @@ public class Compra extends JFrame {
                 
                 DetalleTicket detalle = new DetalleTicket(producto, cantidad);
                 ticket.agregarDetalle(detalle);
-                
-                // bajar stock
-                AlmacenDatos.obtenerInstancia().reducirStock(producto.getId(), cantidad);
             }
         }
         
-        // guardar ticket
-        AlmacenDatos.obtenerInstancia().registrarTicket(ticket);
+        // guardar ticket (esto también actualiza el stock en la BD)
+        int ticketId = AlmacenDatos.obtenerInstancia().registrarTicket(ticket);
+        
+        if (ticketId <= 0) {
+            JOptionPane.showMessageDialog(this, 
+                "Error al procesar la compra. Por favor, intentá de nuevo.", 
+                "Error", 
+                JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        // actualizar lista de productos (el stock cambió)
+        cargarProductos();
         
         // mostrar ticket
         VistaTicket vistaTicket = new VistaTicket(this, ventanaAnterior, ticket);
